@@ -91,8 +91,7 @@ project-management-tool/
 │       └── app.js            # Frontend logic (838 lines)
 ├── README.md                  # This file
 ├── QUICKSTART.md             # Quick start guide
-├── SETUP_GUIDE.md            # VS Code setup
-└── GITHUB_GUIDE.md           # GitHub upload guide
+
 
 Total: 2,821 lines of code
 ```
