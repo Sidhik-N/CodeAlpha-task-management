@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskFlow - Project Management</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h1 class="logo">TaskFlow</h1>
+        </div>
+
+        <nav class="sidebar-nav">
+            <button class="nav-item active" onclick="showView('projects')">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="7" height="7"></rect>
+                    <rect x="14" y="3" width="7" height="7"></rect>
+                    <rect x="14" y="14" width="7" height="7"></rect>
+                    <rect x="3" y="14" width="7" height="7"></rect>
+                </svg>
+                <span>Projects</span>
+            </button>
+            
+            <button class="nav-item" onclick="showNotifications()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                    <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                </svg>
+                <span>Notifications</span>
+                <span class="notification-badge" id="notification-badge" style="display: none;">0</span>
+            </button>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="user-profile">
+                <img id="sidebar-avatar" class="avatar-sm" src="" alt="User">
+                <div class="user-info">
+                    <div class="user-name" id="sidebar-name">User Name</div>
+                    <div class="user-email" id="sidebar-email">user@example.com</div>
+                </div>
+            </div>
+            <button class="btn-icon" onclick="logout()" title="Logout">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                    <polyline points="16 17 21 12 16 7"></polyline>
+                    <line x1="21" y1="12" x2="9" y2="12"></line>
+                </svg>
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Auth View -->
+        <div id="auth-view" class="view">
+            <div class="auth-container">
+                <div class="auth-card">
+                    <h1 class="auth-logo">TaskFlow</h1>
+                    <p class="auth-tagline">Collaborate. Organize. Achieve.</p>
+                    
+                    <div id="auth-message"></div>
+
+                    <form id="auth-form">
+                        <div class="form-group" id="name-group" style="display: none;">
+                            <label>Full Name</label>
+                            <input type="text" id="name" placeholder="John Doe">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Email</label>
+                            <input type="email" id="email" required placeholder="john@example.com">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Password</label>
+                            <input type="password" id="password" required placeholder="••••••••">
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-block">
+                            <span id="auth-btn-text">Login</span>
+                        </button>
+                    </form>
+
+                    <div class="auth-toggle">
+                        <p id="auth-toggle-text">
+                            Don't have an account? <a onclick="toggleAuthMode()">Sign Up</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Projects View -->
+        <div id="projects-view" class="view hidden">
+            <div class="view-header">
+                <h2 class="view-title">Projects</h2>
+                <button class="btn btn-primary" onclick="openCreateProjectModal()">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    New Project
+                </button>
+            </div>
+
+            <div class="projects-grid" id="projects-grid"></div>
+        </div>
+
+        <!-- Board View -->
+        <div id="board-view" class="view hidden">
+            <div class="view-header">
+                <div>
+                    <h2 class="view-title" id="board-title">Project Name</h2>
+                    <p class="view-subtitle" id="board-description">Project description</p>
+                </div>
+                <div class="view-actions">
+                    <button class="btn btn-secondary" onclick="openMembersModal()">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="9" cy="7" r="4"></circle>
+                            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                        </svg>
+                        Members
+                    </button>
+                    <button class="btn btn-primary" onclick="openCreateTaskModal()">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                        </svg>
+                        New Task
+                    </button>
+                    <button class="btn btn-icon" onclick="showView('projects')">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="19" y1="12" x2="5" y2="12"></line>
+                            <polyline points="12 19 5 12 12 5"></polyline>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="board-columns">
+                <div class="board-column">
+                    <div class="column-header">
+                        <h3 class="column-title">📋 To Do</h3>
+                        <span class="task-count" id="todo-count">0</span>
+                    </div>
+                    <div class="tasks-list" id="todo-list"></div>
+                </div>
+
+                <div class="board-column">
+                    <div class="column-header">
+                        <h3 class="column-title">⚡ In Progress</h3>
+                        <span class="task-count" id="inprogress-count">0</span>
+                    </div>
+                    <div class="tasks-list" id="inprogress-list"></div>
+                </div>
+
+                <div class="board-column">
+                    <div class="column-header">
+                        <h3 class="column-title">✅ Done</h3>
+                        <span class="task-count" id="done-count">0</span>
+                    </div>
+                    <div class="tasks-list" id="done-list"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Create Project Modal -->
+    <div id="create-project-modal" class="modal">
+        <div class="modal-overlay" onclick="closeModal('create-project-modal')"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Create New Project</h3>
+                <button class="btn-close" onclick="closeModal('create-project-modal')">&times;</button>
+            </div>
+            <form id="create-project-form">
+                <div class="form-group">
+                    <label>Project Name *</label>
+                    <input type="text" id="project-name" required placeholder="My Awesome Project">
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="project-description" rows="3" placeholder="What is this project about?"></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('create-project-modal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create Project</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Create Task Modal -->
+    <div id="create-task-modal" class="modal">
+        <div class="modal-overlay" onclick="closeModal('create-task-modal')"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Create New Task</h3>
+                <button class="btn-close" onclick="closeModal('create-task-modal')">&times;</button>
+            </div>
+            <form id="create-task-form">
+                <div class="form-group">
+                    <label>Task Title *</label>
+                    <input type="text" id="task-title" required placeholder="Task title">
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="task-description" rows="3" placeholder="Task details..."></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select id="task-status">
+                            <option value="todo">To Do</option>
+                            <option value="inprogress">In Progress</option>
+                            <option value="done">Done</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Priority</label>
+                        <select id="task-priority">
+                            <option value="low">Low</option>
+                            <option value="medium" selected>Medium</option>
+                            <option value="high">High</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Assign To</label>
+                    <select id="task-assign" class="assign-select"></select>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('create-task-modal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create Task</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Task Detail Modal -->
+    <div id="task-detail-modal" class="modal">
+        <div class="modal-overlay" onclick="closeModal('task-detail-modal')"></div>
+        <div class="modal-content modal-lg">
+            <div class="modal-header">
+                <h3 id="task-detail-title">Task Title</h3>
+                <button class="btn-close" onclick="closeModal('task-detail-modal')">&times;</button>
+            </div>
+            <div class="task-detail-content" id="task-detail-content"></div>
+        </div>
+    </div>
+
+    <!-- Members Modal -->
+    <div id="members-modal" class="modal">
+        <div class="modal-overlay" onclick="closeModal('members-modal')"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Project Members</h3>
+                <button class="btn-close" onclick="closeModal('members-modal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="add-member-form" class="add-member-form">
+                    <input type="email" id="member-email" placeholder="Enter email address" required>
+                    <button type="submit" class="btn btn-primary">Add</button>
+                </form>
+                <div class="members-list" id="members-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notifications Modal -->
+    <div id="notifications-modal" class="modal">
+        <div class="modal-overlay" onclick="closeModal('notifications-modal')"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Notifications</h3>
+                <button class="btn-close" onclick="closeModal('notifications-modal')">&times;</button>
+            </div>
+            <div class="notifications-list" id="notifications-list"></div>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
